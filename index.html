@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Escape: Notfall im BlutLabor</title>
+<style>
+:root{--viva:#bb2649;--plum:#3d0c1e;--ink:#2a1018;--body:#5b4249;--mut:#8c7178;--blush:#fbeff2;--line:#ebd3da;--blue:#2f4fa8;--green:#1d7a45;--gold:#d9a43a}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:#fff}
+header{background:var(--plum);color:#fff;padding:14px 20px;display:flex;align-items:center;gap:14px;position:sticky;top:0;z-index:5}
+header .cell{width:26px;height:26px;border-radius:50%;background:var(--viva);display:grid;place-items:center;flex:none}header .cell i{width:12px;height:12px;border-radius:50%;background:#f4b8c6}
+header h1{font-size:17px;margin:0;font-weight:700;flex:1}header small{display:block;font-weight:400;color:#f4b8c6;font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.hud{display:flex;gap:14px;font-variant-numeric:tabular-nums;font-size:14px;color:#f4b8c6}.hud b{color:#fff;font-size:16px}
+main{max-width:980px;margin:0 auto;padding:22px 18px 60px}
+h2{font-size:26px;margin:0 0 6px}h3{font-size:19px;margin:0 0 8px}
+.eyebrow{color:var(--viva);font-weight:700;font-size:12px;letter-spacing:.12em;text-transform:uppercase;margin:0 0 4px}
+.lead{color:var(--body);font-size:17px;max-width:720px}
+.story{background:var(--plum);color:#fbe3ea;border-radius:16px;padding:22px 24px;margin:12px 0 20px}.story b{color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.room{border:1.5px solid var(--line);border-radius:14px;padding:16px;background:#fff;cursor:pointer;text-align:left;font:inherit;color:inherit;display:flex;flex-direction:column;gap:6px;transition:.15s}
+.room:hover{border-color:var(--viva);transform:translateY(-2px)}
+.room .n{width:36px;height:36px;border-radius:50%;background:var(--viva);color:#fff;font-weight:700;display:grid;place-items:center}
+.room.done{background:#eaf5ee;border-color:#9fd0b0}.room.done .n{background:var(--green)}
+.room p{margin:0;color:var(--body);font-size:14px}.room .st{font-size:13px;font-weight:700;color:var(--mut)}.room.done .st{color:var(--green)}
+.card{background:var(--blush);border-radius:14px;padding:18px;margin:14px 0}
+.btn{font:inherit;font-weight:700;border:0;border-radius:10px;padding:10px 18px;background:var(--viva);color:#fff;cursor:pointer}
+.btn:hover{background:#9e1d3c}.btn.sec{background:#fff;color:var(--viva);border:1.5px solid var(--viva)}.btn.ghost{background:transparent;color:var(--body);border:1.5px solid var(--line)}
+.btn:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+input[type=text],input[type=number]{font:inherit;padding:9px 12px;border:1.5px solid var(--line);border-radius:10px;min-width:0;background:#fff;color:var(--ink)}
+input:focus{outline:2px solid var(--viva);outline-offset:1px}
+.fb{margin-top:12px;font-weight:600;min-height:1.5em}.fb.ok{color:var(--green)}.fb.bad{color:var(--viva)}
+.hint{background:#fff7e6;border:1px solid #f0d49a;border-radius:10px;padding:10px 14px;margin-top:10px;color:#6b4a00;font-size:15px}
+.pick{display:flex;flex-wrap:wrap;gap:6px}.pick button{font:inherit;font-size:14px;border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;cursor:pointer;color:var(--ink)}
+.pick button.on{background:var(--viva);border-color:var(--viva);color:#fff}
+.letter{display:inline-grid;place-items:center;width:58px;height:66px;border-radius:12px;background:var(--plum);color:#fff;font-size:34px;font-weight:800;margin:6px 4px}
+.letter.empty{background:#fff;border:2px dashed var(--line);color:var(--line)}
+.found{background:#eaf5ee;border-radius:14px;padding:16px 18px;margin-top:14px;display:flex;gap:14px;align-items:center}
+.tube{display:flex;gap:22px;align-items:flex-start;flex-wrap:wrap}
+.layer{display:grid;grid-template-columns:120px 1fr;gap:10px;align-items:center;margin:8px 0}
+.layer label{font-weight:700;font-size:14px}
+table.rl{border-collapse:collapse;width:100%}table.rl td{padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+.step{display:flex;gap:10px;align-items:center;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;margin:6px 0}
+.step .lt{width:34px;height:34px;flex:none;border-radius:8px;background:var(--plum);color:#fff;font-weight:800;display:grid;place-items:center}
+.step span{flex:1}.step .mv{display:flex;flex-direction:column;gap:2px}.step .mv button{border:0;background:var(--blush);border-radius:6px;cursor:pointer;width:34px;height:22px;font-size:13px;color:var(--viva)}
+.dom{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}.dom div{flex:1;min-width:78px;height:86px;border-radius:10px;background:var(--blue);color:#fff;font-weight:700;font-size:13px;display:grid;place-items:center;text-align:center;padding:4px}
+.dom div.q{background:#fff;border:2px dashed var(--viva);color:var(--viva);font-size:24px}
+.dom div.s{background:var(--viva)}.dom div.e{background:var(--gold)}
+.q1{margin:14px 0 4px;font-weight:700}
+.opt{display:block;width:100%;text-align:left;font:inherit;background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:9px 12px;margin:5px 0;cursor:pointer;color:var(--ink)}
+.opt.on{border-color:var(--viva);background:#fff;box-shadow:inset 0 0 0 1px var(--viva)}
+svg text{font-family:system-ui,sans-serif}
+.cert{border:2px solid var(--viva);border-radius:18px;padding:26px;text-align:center;margin-top:16px}
+.cert .big{font-size:44px;font-weight:800;color:var(--viva);letter-spacing:.12em}
+.stats{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:14px 0}.stats div{background:var(--blush);border-radius:12px;padding:10px 18px}.stats b{display:block;font-size:24px;color:var(--plum)}
+.small{font-size:13px;color:var(--mut)}
+.back{margin-bottom:10px}
+@media(max-width:600px){header h1{font-size:15px}.hud{gap:8px;font-size:12px}.letter{width:44px;height:52px;font-size:26px}.layer{grid-template-columns:1fr}}
+.save{border:1.5px solid var(--line);border-radius:14px;padding:16px 18px;margin-top:14px}.save p{margin:0 0 4px;color:var(--body);font-size:15px}
+.tag0{font-weight:700;color:var(--plum);margin-right:4px}
+</style></head><body>
+<header><div class="cell"><i></i></div><h1><small>WP BICH · Klasse 10 · Win</small>Escape: Notfall im BlutLabor</h1>
+<div class="hud" id="hud" hidden><span>Zeit <b id="clock">00:00</b></span><span>Tipps <b id="hc">0</b></span><span>Gelöst <b id="sc">0/9</b></span></div></header>
+<main id="app"></main>
+<script>
+const $=s=>document.querySelector(s);
+const KEY='blutescape-v1';
+let S={team:'',t0:0,tEnd:0,done:{},hints:{},wrong:0,shown:{}};
+try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const LET={1:'G',2:'E',3:'R',4:'I',5:'N',6:'N',7:'S',8:'E',9:'L'};
+const ORDER_SHOW=[6,9,2,4,7,1,8,5,3]; // Reihenfolge der Fundstücke in der Anzeige (gemischt)
+const nDone=()=>Object.keys(S.done).length;
+const hintCount=()=>Object.values(S.hints).reduce((a,b)=>a+b,0);
+const fmt=ms=>{const s=Math.floor(ms/1000);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
+function hud(){if(!S.t0){$('#hud').hidden=true;return}$('#hud').hidden=false;$('#clock').textContent=fmt((S.tEnd||Date.now())-S.t0);$('#hc').textContent=hintCount();$('#sc').textContent=nDone()+'/9'}
+setInterval(hud,1000);
+
+/* ---------- Rätsel-Definitionen ---------- */
+const R={
+1:{t:'Die Zentrifuge',s:'Station 1',d:'Ein Röhrchen Blut wurde zentrifugiert. Ordnet die Schichten zu.',
+ hints:['Schwere Teile landen beim Zentrifugieren unten, leichte oben.','Die mittlere Schicht ist hauchdünn – dort liegen die Zellen, die nicht rot sind. Plasma macht etwas mehr als die Hälfte aus.'],
+ render(el){el.innerHTML=`<div class="tube"><svg viewBox="0 0 120 330" width="110" aria-label="Zentrifugiertes Blutröhrchen mit den Schichten A, B und C">
+  <rect x="25" y="10" width="70" height="300" rx="34" fill="#fff" stroke="#8c7178" stroke-width="2"/>
+  <rect x="29" y="40" width="62" height="128" fill="#f2ce8b"/><rect x="29" y="168" width="62" height="6" fill="#f3edee"/>
+  <path d="M29 174h62v100a31 31 0 0 1-62 0z" fill="#8e1530"/>
+  <g font-size="16" font-weight="700"><text x="104" y="108" fill="#2a1018">A</text><text x="104" y="176" fill="#2a1018">B</text><text x="104" y="245" fill="#2a1018">C</text></g></svg>
+  <div style="flex:1;min-width:260px">${['A','B','C'].map(x=>`<div class="layer"><label>Schicht ${x}</label><div class="pick" data-l="${x}">${['Blutplasma','Leukozyten und Thrombozyten','Erythrozyten'].map(o=>`<button>${o}</button>`).join('')}</div></div>`).join('')}
+  <div class="layer"><label>Anteil Plasma</label><div class="pick" data-l="P">${['etwa 10 %','etwa 30 %','etwa 55 %','etwa 90 %'].map(o=>`<button>${o}</button>`).join('')}</div></div></div></div>`;
+  el.querySelectorAll('.pick').forEach(p=>p.onclick=e=>{const b=e.target.closest('button');if(!b)return;p.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))})},
+ check(el){const v=l=>el.querySelector(`[data-l="${l}"] .on`)?.textContent;return v('A')==='Blutplasma'&&v('B')==='Leukozyten und Thrombozyten'&&v('C')==='Erythrozyten'&&v('P')==='etwa 55 %'}},
+2:{t:'Das Zahlenschloss',s:'Station 1',d:'Der Medikamentenschrank hat ein Schloss mit drei Zahlen.',
+ hints:['Ein Mensch hat etwa 80 ml Blut pro Kilogramm Körpergewicht. 1000 ml = 1 Liter.','Ein rotes Blutkörperchen lebt etwa vier Monate. Das Herz pumpt in Ruhe etwa 5 Liter pro Minute.'],
+ render(el){el.innerHTML=`<table class="rl">
+  <tr><td>① Der Laborleiter wiegt 75 kg. Wie viele <b>Liter</b> Blut hat er?</td><td><input type="number" step="any" id="z1" style="width:100px"> l</td></tr>
+  <tr><td>② Wie viele <b>Tage</b> lebt ein Erythrozyt ungefähr?</td><td><input type="number" id="z2" style="width:100px"> Tage</td></tr>
+  <tr><td>③ Wie viele <b>Liter</b> Blut pumpt das Herz in Ruhe in einer Stunde? (5 l pro Minute)</td><td><input type="number" id="z3" style="width:100px"> l</td></tr></table>`},
+ check(el){const n=id=>parseFloat(String(el.querySelector(id).value).replace(',','.'));return n('#z1')===6&&n('#z2')>=100&&n('#z2')<=120&&n('#z3')===300}},
+3:{t:'Das Silbenrätsel',s:'Station 1 und 2',d:'An der Tafel steht ein Silbensalat. Bildet aus den Silben die gesuchten Fachbegriffe (Einzahl). Jede Silbe wird genau einmal gebraucht.',
+ hints:['Die Endung „-zyt“ bedeutet immer „Zelle“. erythros = rot, leukos = weiß, thrombos = Pfropf.','granulum = Körnchen, monos = einzeln, haima = Blut, philia = Neigung.'],
+ W:[['rote Blutzelle ohne Zellkern','erythrozyt'],['weiße Blutzelle (Oberbegriff)','leukozyt'],['bildet bei einer Verletzung einen Pfropf','thrombozyt'],['Fresszelle mit Körnchen und gelapptem Kern','granulozyt'],['größte weiße Blutzelle mit nierenförmigem Kern','monozyt'],['Bluterkrankheit','hämophilie']],
+ render(el){const syl=['E','RY','THRO','ZYT','LEU','KO','ZYT','THROM','BO','ZYT','GRA','NU','LO','ZYT','MO','NO','ZYT','HÄ','MO','PHI','LIE'].sort((a,b)=>a.localeCompare(b));
+  el.innerHTML=`<div class="card" style="background:#fff;border:1.5px dashed var(--line);margin-top:0;letter-spacing:.06em;font-weight:700;color:var(--plum);line-height:2">${syl.join(' · ')}</div>
+  <table class="rl">${this.W.map(([d],i)=>`<tr><td style="width:55%">${d}</td><td><input type="text" data-i="${i}" style="width:100%" autocomplete="off" spellcheck="false"></td></tr>`).join('')}</table>`},
+ check(el){const norm=s=>s.toLowerCase().trim().replace(/c/g,'z').replace(/ae/g,'ä').replace(/en$/,'');return this.W.every(([,w],i)=>norm(el.querySelector(`[data-i="${i}"]`).value)===w.replace(/c/g,'z'))}},
+4:{t:'Der Blutausstrich',s:'Station 2',d:'Unter dem Mikroskop liegt ein gefärbter Blutausstrich, 400-fach. Bestimmt die vier markierten weißen Blutzellen.',
+ hints:['Granulozyt: Kern in mehrere Abschnitte gelappt, Körnchen im Plasma. Lymphozyt: klein, runder Kern füllt fast die ganze Zelle. Monozyt: sehr groß, Kern bohnenförmig, Plasma graublau.','Zwei der vier Zellen gehören zur selben Gruppe – zur häufigsten.'],
+ SOL:['Granulozyt','Lymphozyt','Monozyt','Granulozyt'],
+ render(el){el.innerHTML=smear()+`<p class="small">Zeichnung nach echten Präparaten · Maßstab: ein Erythrozyt ist etwa 7,5 µm groß.</p><table class="rl">${[1,2,3,4].map(i=>`<tr><td style="width:90px"><b>Zelle ${i}</b></td><td><div class="pick" data-c="${i}">${['Granulozyt','Lymphozyt','Monozyt'].map(o=>`<button>${o}</button>`).join('')}</div></td></tr>`).join('')}</table>`;
+  el.querySelectorAll('.pick').forEach(p=>p.onclick=e=>{const b=e.target.closest('button');if(!b)return;p.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))})},
+ check(el){return this.SOL.every((s,i)=>el.querySelector(`[data-c="${i+1}"] .on`)?.textContent===s)}},
+5:{t:'Die Gerinnungskaskade',s:'Station 2',d:'Die Karten zum Wundverschluss sind durcheinandergeraten. Bringt sie mit den Pfeilen in die richtige Reihenfolge. Die Buchstaben ergeben dann ein Wort.',
+ hints:['Am Anfang verengt sich das Gefäß, am Ende steht der Schorf.','Erst kommt der Pfropf aus Blutplättchen, dann die Kette der Gerinnungsfaktoren, dann Thrombin, dann Fibrin.'],
+ C:[['K','Ein Blutgefäß reißt, Blut tritt aus.'],['A','Das Gefäß zieht sich zusammen.'],['S','Thrombozyten verkleben die Wunde zu einem Pfropf.'],['K','Gerinnungsfaktoren schalten sich nacheinander ein.'],['A','Am Ende der Kette entsteht das Enzym Thrombin.'],['D','Thrombin wandelt gelöstes Fibrinogen in Fibrin-Fäden um.'],['E','Das Fibrin-Netz hält Blutzellen fest; das Gerinnsel trocknet zum Schorf.']],
+ ord:null,
+ render(el){if(!this.ord)this.ord=[3,6,0,5,2,1,4];const draw=()=>{el.innerHTML=this.ord.map((c,i)=>`<div class="step"><div class="lt">${this.C[c][0]}</div><span>${this.C[c][1]}</span><div class="mv"><button data-u="${i}" aria-label="nach oben">▲</button><button data-d="${i}" aria-label="nach unten">▼</button></div></div>`).join('')+`<p class="small">Wort: <b style="letter-spacing:.2em;color:var(--plum)">${this.ord.map(c=>this.C[c][0]).join('')}</b></p>`};draw();
+  el.onclick=e=>{const u=e.target.dataset.u,d=e.target.dataset.d,o=this.ord;if(u!==undefined&&+u>0){[o[u-1],o[+u]]=[o[+u],o[u-1]];draw()}if(d!==undefined&&+d<o.length-1){[o[+d+1],o[+d]]=[o[+d],o[+d+1]];draw()}}},
+ check(){return this.ord.every((c,i)=>c===i)}},
+6:{t:'Der Fall Leon',s:'Station 2',d:'Leon (7) blutet nach einem kleinen Schnitt über eine Stunde lang. In seiner Akte fehlt ein Dominostein der Gerinnungskette.',
+ hints:['Hämophilie A: Es fehlt der Faktor mit der römischen Acht.','ASS hemmt die Thrombozyten – also den ersten Schritt, der bei Leon noch funktioniert.'],
+ Q:[['Welcher Gerinnungsfaktor fehlt Leon?',['Faktor V','Faktor VIII','Faktor XII','Fibrinogen'],1],
+    ['Was ist die direkte Folge?',['Seine Thrombozyten verkleben nicht.','Es entsteht kaum Thrombin, Fibrinogen wird nicht zu Fibrin.','Er hat zu wenige Erythrozyten.'],1],
+    ['Warum darf Leon kein Schmerzmittel mit ASS nehmen?',['ASS hemmt das Verkleben der Thrombozyten – dann fällt auch der Pfropf weg.','ASS zerstört Fibrin-Fäden.','ASS senkt die Zahl der Leukozyten.'],0],
+    ['Warum erkranken fast nur Jungen?',['Die Erbanlage liegt auf dem X-Chromosom.','Jungen haben weniger Blut.','Mädchen bilden mehr Thrombozyten.'],0]],
+ render(el){el.innerHTML=`<div class="dom"><div class="s">Verletzung</div><div>Faktor XII</div><div>Faktor XI</div><div>Faktor IX</div><div class="q">?</div><div>Faktor X</div><div>Thrombin</div><div class="e">Fibrin</div></div>`+this.Q.map(([q,o],i)=>`<p class="q1">${i+1}. ${q}</p>${o.map((x,j)=>`<button class="opt" data-q="${i}" data-j="${j}">${x}</button>`).join('')}`).join('');
+  el.onclick=e=>{const b=e.target.closest('.opt');if(!b)return;el.querySelectorAll(`.opt[data-q="${b.dataset.q}"]`).forEach(x=>x.classList.toggle('on',x===b))}},
+ check(el){return this.Q.every(([,,c],i)=>+el.querySelector(`.opt[data-q="${i}"].on`)?.dataset.j===c)}},
+7:{t:'Die Gefäß-Querschnitte',s:'Station 3',d:'Unter dem Mikroskop liegen drei Querschnitte durch Blutgefäße. Bestimmt die Gefäße und ordnet die Merkmale zu.',
+ hints:['Die Wand verrät das Gefäß – vergleicht die Muskelschicht in der Legende: Eine dicke Muskelschicht hält hohen Druck aus. Eine dünne Wand mit weitem Innenraum und Klappe gehört zu einem Gefäß mit niedrigem Druck.','Kapillaren sind so eng, dass die roten Blutkörperchen nur einzeln hindurchpassen. Ihre Wand besteht aus einer einzigen Zellschicht.'],
+ N:['Arterie','Vene','Kapillare'],SOL:{A:'Vene',B:'Kapillare',C:'Arterie',m1:'A',m2:'C',m3:'B'},
+ M:[['m1','hat Klappen, die den Rückfluss verhindern'],['m2','führt das Blut vom Herzen weg, hoher Druck'],['m3','Wand aus nur einer Zellschicht – hier findet der Stoffaustausch statt']],
+ render(el){el.innerHTML=`${gefSVG()}
+  <table class="rl">${['A','B','C'].map(x=>`<tr><td style="width:130px"><b>Querschnitt ${x}</b></td><td><div class="pick" data-p="${x}">${this.N.map(o=>`<button>${o}</button>`).join('')}</div></td></tr>`).join('')}
+  ${this.M.map(([k,t])=>`<tr><td colspan="2"><div style="margin-bottom:6px">${t}</div><div class="pick" data-p="${k}">${['A','B','C'].map(o=>`<button>${o}</button>`).join('')}</div></td></tr>`).join('')}</table>`;
+  el.querySelectorAll('.pick').forEach(p=>p.onclick=e=>{const b=e.target.closest('button');if(!b)return;p.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))})},
+ check(el){return Object.entries(this.SOL).every(([k,v])=>el.querySelector(`[data-p="${k}"] .on`)?.textContent===v)}},
+8:{t:'Der Merkzettel',s:'Station 3',d:'An der Labortür hängt ein Merkzettel zu den Blutgefäßen – aber nicht alles darauf stimmt. Entscheidet bei jeder Aussage: wahr oder falsch?',
+ hints:['Arterien führen vom Herzen weg – das gilt auch für die Lungenarterie, obwohl sie sauerstoffarmes Blut transportiert.','Der Druck entsteht im Herzen und ist in den Arterien am höchsten. Die Wand der Kapillaren ist hauchdünn.'],
+ A:[['Arterien führen immer sauerstoffreiches Blut.',0],['Venenklappen lassen das Blut nur in Richtung Herz fließen.',1],['Den Puls kann man an Arterien fühlen, zum Beispiel am Handgelenk.',1],['Die Wand einer Kapillare besteht aus drei Schichten.',0],['Spannen sich die Beinmuskeln an, drücken sie das Blut in den Venen Richtung Herz.',1],['In den Venen ist der Blutdruck höher als in den Arterien.',0],['Krampfadern entstehen, wenn Venenklappen nicht mehr richtig schließen.',1]],
+ render(el){el.innerHTML=`<table class="rl">${this.A.map(([t],i)=>`<tr><td>${i+1}. ${t}</td><td style="width:170px"><div class="pick" data-w="${i}"><button>wahr</button><button>falsch</button></div></td></tr>`).join('')}</table>`;
+  el.querySelectorAll('.pick').forEach(p=>p.onclick=e=>{const b=e.target.closest('button');if(!b)return;p.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))})},
+ check(el){return this.A.every(([,w],i)=>el.querySelector(`[data-w="${i}"] .on`)?.textContent===(w?'wahr':'falsch'))}},
+9:{t:'Die Reise durch die Gefäße',s:'Station 3',d:'Ein Erythrozyt startet in der linken Herzkammer und versorgt den Wadenmuskel. Klickt die Stationen seiner Reise in der richtigen Reihenfolge an und löst die Rechenaufgabe.',
+ hints:['Vom Herzen weg führen Arterien – die größte ist die Aorta. Zum Herzen zurück führen Venen, die größten sind die Hohlvenen.','Zwischen Arterie und Vene liegen immer die Kapillaren. Für die Rechnung: 100 000 km geteilt durch 40 000 km.'],
+ P:['Aorta','Arterie im Bein','Kapillare im Wadenmuskel','Vene im Bein','untere Hohlvene','rechter Vorhof'],SH:[3,0,5,2,4,1],seq:[],
+ render(el){const draw=()=>{el.querySelector('#rv').innerHTML=`<span class="tag0">linke Kammer →</span>`+this.SH.map(i=>{const n=this.seq.indexOf(i);return `<button class="${n>=0?'on':''}" data-i="${i}">${n>=0?`<b>${n+1}</b> `:''}${this.P[i]}</button>`}).join('')};
+  el.innerHTML=`<div style="display:flex;gap:20px;flex-wrap:wrap;align-items:flex-start"><div style="flex:0 0 210px;margin:0 auto">${reiseSVG()}</div><div style="flex:1;min-width:260px"><div id="rv" class="pick" style="align-items:center"></div><p class="small">Erneut anklicken nimmt eine Station und alle danach zurück.</p>
+  <table class="rl"><tr><td>Alle Blutgefäße eines Menschen aneinandergelegt sind etwa 100 000 km lang. Der Erdumfang beträgt 40 000 km. Wie oft reichen sie um die Erde?</td><td style="width:150px"><input type="text" id="erde" style="width:90px" inputmode="decimal" autocomplete="off"> -mal</td></tr></table></div></div>`;
+  draw();el.querySelector('#rv').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;const i=+b.dataset.i,n=this.seq.indexOf(i);if(n>=0)this.seq=this.seq.slice(0,n);else this.seq.push(i);draw()}},
+ check(el){const v=parseFloat(String(el.querySelector('#erde').value).replace(',','.'));return this.seq.length===6&&this.seq.every((x,i)=>x===i)&&v===2.5}}
+};
+
+function smear(){let s='',seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+ const L=[[150,120,1],[330,230,2],[470,110,3],[250,300,4]];const occ=L.map(([x,y])=>[x,y,46]);
+ for(let k=0;k<400&&occ.length<70;k++){const x=20+rnd()*560,y=20+rnd()*340;if(occ.every(([a,b,r])=>Math.hypot(a-x,b-y)>r+14)){occ.push([x,y,14]);s+=`<circle cx="${x}" cy="${y}" r="15" fill="#e7949f"/><circle cx="${x}" cy="${y}" r="7" fill="#f3c3c9"/>`}}
+ for(let k=0;k<14;k++){const x=20+rnd()*560,y=20+rnd()*340;if(occ.every(([a,b,r])=>Math.hypot(a-x,b-y)>r+6))s+=`<circle cx="${x}" cy="${y}" r="3" fill="#7d4a9a"/>`}
+ const gran=(x,y)=>`<circle cx="${x}" cy="${y}" r="27" fill="#e9dcef"/>${Array.from({length:26},(_,i)=>`<circle cx="${x+Math.cos(i*2.4)*(6+i%5*4)}" cy="${y+Math.sin(i*2.4)*(6+i%5*4)}" r="1.4" fill="#b89ac6"/>`).join('')}<circle cx="${x-10}" cy="${y-6}" r="8" fill="#5b2d82"/><circle cx="${x+2}" cy="${y+6}" r="8" fill="#5b2d82"/><circle cx="${x+12}" cy="${y-5}" r="7.5" fill="#5b2d82"/><path d="M${x-4} ${y-2}l5 4M${x+6} ${y}l4-3" stroke="#5b2d82" stroke-width="4"/>`;
+ const lym=(x,y)=>`<circle cx="${x}" cy="${y}" r="17" fill="#a9c3e8"/><circle cx="${x+1}" cy="${y}" r="14.5" fill="#3e2470"/>`;
+ const mon=(x,y)=>`<circle cx="${x}" cy="${y}" r="36" fill="#c9cfdf"/><path d="M${x-20} ${y-12}c10-14 32-14 38 2c4 12-6 24-18 22c-6-1-8-8-14-8c-8 0-14 6-18-2c-3-6 4-10 12-14z" fill="#5a3f8a"/>`;
+ const F={1:gran,2:lym,3:mon,4:gran};
+ s+=L.map(([x,y,i])=>F[i](x,y)+`<g><circle cx="${x+38}" cy="${y-34}" r="13" fill="#fff" stroke="#2a1018" stroke-width="2"/><text x="${x+38}" y="${y-29}" text-anchor="middle" font-size="15" font-weight="700" fill="#2a1018">${i}</text></g>`).join('');
+ return `<svg viewBox="0 0 600 380" style="width:100%;border-radius:50%/48%;background:#f8ece6;border:6px solid #2a1018;max-width:640px;display:block;margin:0 auto" role="img" aria-label="Blutausstrich mit vier nummerierten weißen Blutzellen">${s}</svg>`}
+
+/* ---------- Abbildungen Blutgefäße ---------- */
+function gefSVG(){const TAU=Math.PI*2,f1=v=>v.toFixed(1);
+ const P=(cx,cy,rx,ry,w,ph,k)=>{let d='';for(let i=0;i<=120;i++){const a=i/120*TAU,f=k*(1+w*(Math.sin(3*a+ph)*.6+Math.cos(5*a+ph*2)*.4));d+=(i?'L':'M')+f1(cx+Math.cos(a)*rx*f)+' '+f1(cy+Math.sin(a)*ry*f)}return d+'Z'};
+ const at=(cx,cy,rx,ry,w,ph,k,a)=>{const f=k*(1+w*(Math.sin(3*a+ph)*.6+Math.cos(5*a+ph*2)*.4));return [cx+Math.cos(a)*rx*f,cy+Math.sin(a)*ry*f]};
+ const ery=(x,y,r,rot,c1,c2)=>`<g transform="translate(${f1(x)} ${f1(y)}) rotate(${rot})"><ellipse rx="${r}" ry="${f1(r*.9)}" fill="${c1}"/><ellipse rx="${f1(r*.45)}" ry="${f1(r*.38)}" fill="${c2}"/></g>`;
+ const nuc=(x,y,a,rx,ry,c)=>`<ellipse cx="${f1(x)}" cy="${f1(y)}" rx="${rx}" ry="${ry}" transform="rotate(${f1(a*180/Math.PI+90)} ${f1(x)} ${f1(y)})" fill="${c}"/>`;
+ const fib=(x,y,a,l,c)=>{const dx=Math.cos(a+Math.PI/2)*l/2,dy=Math.sin(a+Math.PI/2)*l/2;return `<path d="M${f1(x-dx)} ${f1(y-dy)}q${f1(dx+Math.cos(a)*2)} ${f1(dy+Math.sin(a)*2)} ${f1(2*dx)} ${f1(2*dy)}" stroke="${c}" stroke-width="1.1" fill="none"/>`};
+ const C={bg:'#f1ddd0',bgS:'#d6b6a3',mu:'#dc8796',muN:'#7d2f4e',en:'#f8e8ea',enN:'#6b3f86',el:'#f7eeb0'};
+ let s='';
+ /* A: Vene – dünne Wand, weiter, unregelmäßiger Innenraum, Klappe */
+ const vx=118,vy=112,VX=98,VY=66,vw=.05,vp=.4;
+ s+=`<path d="${P(vx,vy,VX,VY,vw,vp,1)}" fill="${C.bg}" stroke="${C.bgS}"/>`;
+ for(let i=0;i<40;i++){const a=i/40*TAU+.05;const [x,y]=at(vx,vy,VX,VY,vw,vp,.93-(i%3)*.025,a);s+=fib(x,y,a,9,C.bgS)}
+ s+=`<path d="${P(vx,vy,VX,VY,vw,vp,.85)}" fill="${C.mu}"/>`;
+ for(let i=0;i<22;i++){const a=i/22*TAU;const [x,y]=at(vx,vy,VX,VY,vw,vp,.825,a);s+=nuc(x,y,a,4.2,1.4,C.muN)}
+ s+=`<path d="${P(vx,vy,VX,VY,vw,vp,.8)}" fill="${C.en}"/><path d="${P(vx,vy,VX,VY,vw,vp,.775)}" fill="#6e1c37"/>`;
+ for(let i=0;i<12;i++){const a=i/12*TAU+.2;const [x,y]=at(vx,vy,VX,VY,vw,vp,.788,a);s+=nuc(x,y,a,3.6,1.1,C.enN)}
+ [[-22,22,10],[4,30,15],[28,20,-8],[-40,4,30],[46,-2,-20],[-8,8,5]].forEach(([dx,dy,r])=>s+=ery(vx+dx,vy+dy,8.5,r,'#8e1530','#a63a52'));
+ {const [lx,ly]=at(vx,vy,VX,VY,vw,vp,.775,-2.45),[rx,ry]=at(vx,vy,VX,VY,vw,vp,.775,-.7);
+  const L=`M${f1(lx)} ${f1(ly)}Q${f1(vx-30)} ${f1(vy+2)} ${f1(vx-3)} ${f1(vy-2)}`,R=`M${f1(rx)} ${f1(ry)}Q${f1(vx+30)} ${f1(vy+2)} ${f1(vx+3)} ${f1(vy-2)}`;
+  s+=`<path d="${L}" stroke="#e7c3c9" stroke-width="7" fill="none" stroke-linecap="round"/><path d="${L}" stroke="${C.en}" stroke-width="4.5" fill="none" stroke-linecap="round"/><path d="${R}" stroke="#e7c3c9" stroke-width="7" fill="none" stroke-linecap="round"/><path d="${R}" stroke="${C.en}" stroke-width="4.5" fill="none" stroke-linecap="round"/>`}
+ /* B: Kapillare – eine Zellschicht, ein Erythrozyt passt gerade hindurch */
+ const kx=330,ky=112;
+ s+=`<circle cx="${kx}" cy="${ky}" r="52" fill="${C.bg}" opacity=".55"/>`;
+ for(let i=0;i<16;i++){const a=i/16*TAU;s+=fib(kx+Math.cos(a)*47,ky+Math.sin(a)*47,a,8,C.bgS)}
+ s+=`<circle cx="${kx}" cy="${ky}" r="38" fill="#f0c3cb" stroke="#dca3ae"/><circle cx="${kx}" cy="${ky}" r="31" fill="#fbecee"/>`;
+ s+=`<path d="M${kx-24} ${ky+28}l-6 6M${kx+26} ${ky+26}l6 6" stroke="#c98d99" stroke-width="1.4"/>`;
+ s+=`<path d="M${kx-16} ${ky-33}q16-12 32 0q-16 6-32 0z" fill="${C.enN}"/><ellipse cx="${kx+28}" cy="${ky+14}" rx="3" ry="9" transform="rotate(-25 ${kx+28} ${ky+14})" fill="${C.enN}"/>`;
+ s+=`<ellipse cx="${kx}" cy="${ky+2}" rx="27" ry="24" fill="#c8102e"/><ellipse cx="${kx}" cy="${ky+2}" rx="13" ry="10" fill="#e0505f"/>`;
+ /* C: Arterie – runde Form, dicke Muskelschicht, elastische Membran */
+ const ax=548,ay=112;
+ s+=`<path d="${P(ax,ay,98,98,.012,1.1,1)}" fill="${C.bg}" stroke="${C.bgS}"/>`;
+ for(let i=0;i<48;i++){const a=i/48*TAU;const r=90-(i%3)*3;s+=fib(ax+Math.cos(a)*r,ay+Math.sin(a)*r,a,9,C.bgS)}
+ s+=`<circle cx="${ax}" cy="${ay}" r="80" fill="${C.mu}"/>`;
+ [[74,30],[67,28],[60,25],[54,22]].forEach(([r,n],j)=>{for(let i=0;i<n;i++){const a=i/n*TAU+j*.11;s+=nuc(ax+Math.cos(a)*r,ay+Math.sin(a)*r,a,5,1.5,C.muN)}});
+ {let d='';for(let i=0;i<=180;i++){const a=i/180*TAU,r=49.5+Math.sin(a*26)*1.6;d+=(i?'L':'M')+f1(ax+Math.cos(a)*r)+' '+f1(ay+Math.sin(a)*r)}s+=`<path d="${d}Z" fill="${C.en}" stroke="${C.el}" stroke-width="2.6"/>`}
+ s+=`<circle cx="${ax}" cy="${ay}" r="45" fill="#d4405a"/>`;
+ for(let i=0;i<10;i++){const a=i/10*TAU+.3;s+=nuc(ax+Math.cos(a)*46.5,ay+Math.sin(a)*46.5,a,3.4,1.1,C.enN)}
+ [[-14,-8,20],[12,12,-15],[16,-18,40]].forEach(([dx,dy,r])=>s+=ery(ax+dx,ay+dy,8.5,r,'#c8102e','#e46a7a'));
+ /* Beschriftung und Legende */
+ s+=`<g font-size="18" font-weight="700" text-anchor="middle" fill="#2a1018"><text x="${vx}" y="208">A</text><text x="${kx}" y="208">B</text><text x="${ax}" y="228">C</text></g>`;
+ const LG=[[C.bg,'Bindegewebe'],[C.mu,'Muskelschicht'],[C.en,'Innenschicht'],[C.el,'elastische Fasern'],['#c8102e','Erythrozyt']];
+ let lx=40;s+=LG.map(([c,t])=>{const g=`<rect x="${lx}" y="244" width="14" height="14" rx="3" fill="${c}" stroke="#c9aab3" stroke-width=".8"/><text x="${lx+19}" y="255.5" font-size="12" fill="#5b4249">${t}</text>`;lx+=t.length*6.4+44;return g}).join('');
+ s+=`<text x="330" y="280" text-anchor="middle" font-size="11.5" fill="#8c7178">Schema nach gefärbten Präparaten · nicht maßstabsgetreu – B ist etwa zehnmal stärker vergrößert</text>`;
+ return `<svg viewBox="0 0 660 290" style="width:100%;max-width:720px;display:block;margin:0 auto" role="img" aria-label="Drei Querschnitte durch Blutgefäße A, B und C mit Legende der Wandschichten">${s}</svg>`}
+
+function reiseSVG(){
+ return `<svg viewBox="0 0 280 400" style="width:100%;max-width:250px;display:block" role="img" aria-label="Schema: Herz, Arterie und Vene im Bein, Kapillaren im Wadenmuskel">
+ <path d="M170 176c-22 0-34 12-36 42l-6 118c-1 28 12 48 34 52h36c22-4 34-24 32-52l-8-118c-2-30-30-42-52-42z" fill="#f6e9e3" stroke="#e0c8bd"/>
+ <ellipse cx="170" cy="312" rx="38" ry="58" fill="#efb3bd"/>
+ <path d="M149 30c0-22 46-22 46 4v196l-6 84" stroke="#c8102e" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+ <path d="M152 316l-2-90c0-26-8-40-22-56s-17-30-17-50" stroke="#2f4fa8" stroke-width="10" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+ <g stroke="#8c4a86" stroke-width="1.4" fill="none">${Array.from({length:6},(_,i)=>`<path d="M154 ${292+i*8}c8-5 12 5 17 0s10 5 16 0"/>`).join('')}<path d="M163 290v44M176 290v44"/></g>
+ <rect x="94" y="30" width="34" height="26" rx="10" fill="#7d93d0"/><rect x="132" y="30" width="34" height="26" rx="10" fill="#e0606f"/>
+ <path d="M94 62h34v30c0 14-10 22-17 22s-17-8-17-22z" fill="#5f78bf"/><path d="M132 62h34v30c0 14-10 22-17 22s-17-8-17-22z" fill="#c8102e"/>
+ <text x="62" y="80" text-anchor="middle" font-size="13" font-weight="700" fill="#2a1018">Herz</text>
+ <text x="111" y="130" text-anchor="middle" font-size="11" fill="#5b4249">rechts</text><text x="149" y="130" text-anchor="middle" font-size="11" fill="#5b4249">links</text>
+ <path d="M206 300h22" stroke="#8c7178" stroke-width="1"/><text x="232" y="296" font-size="11.5" font-weight="700" fill="#2a1018">Waden-</text><text x="232" y="309" font-size="11.5" font-weight="700" fill="#2a1018">muskel</text>
+ <text x="130" y="396" text-anchor="middle" font-size="10.5" fill="#8c7178">rot: sauerstoffreich · blau: sauerstoffarm</text></svg>`}
+
+/* ---------- Ansichten ---------- */
+const saveBox=(load_only)=>`<div class="save"><p><b>Speicherstand:</b> Die App speichert automatisch auf diesem Gerät. Sichere deinen Stand ab und zu als Datei (z. B. in „Dateien“ oder auf der Lernplattform) – damit kannst du ihn jederzeit wiederherstellen, auch auf einem anderen Gerät.</p>
+<div class="row">${load_only?'':'<button class="btn sec" id="svS">💾 Speicherstand sichern</button>'}<button class="btn ghost" id="svL">📂 Speicherstand laden</button><input type="file" id="svF" accept=".json,application/json" hidden></div><div class="fb" id="svM"></div></div>`;
+function wireSave(){const m=$('#svM');
+ const sv=$('#svS');if(sv)sv.onclick=async()=>{m.className='fb';const now=Date.now();
+  const data={format:'blutescape',v:1,team:S.team,elapsed:(S.tEnd||now)-S.t0,finished:!!S.tEnd,done:Object.keys(S.done),hints:S.hints,wrong:S.wrong,ord:R[5].ord,saved:new Date(now).toISOString()};
+  const name=('Escape_BlutLabor_'+S.team).replace(/[^\wäöüÄÖÜß.-]+/g,'_')+'.json';const bytes=new TextEncoder().encode(JSON.stringify(data,null,1));
+  let dl=null;try{dl=window.claude?await window.claude.use('downloads'):null}catch(e){}
+  if(dl){try{await dl.save({filename:name,data:bytes});m.className='fb ok';m.textContent='Gesichert: '+name}catch(e){m.className='fb bad';m.textContent=e&&e.code==='declined'?'Sichern abgebrochen.':'Sichern ist hier leider nicht möglich.'}return}
+  try{const url=URL.createObjectURL(new Blob([bytes],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);m.className='fb ok';m.textContent='Gesichert: '+name}
+  catch(e){m.className='fb bad';m.textContent='Sichern ist hier leider nicht möglich.'}};
+ $('#svL').onclick=()=>$('#svF').click();
+ $('#svF').onchange=async e=>{const f=e.target.files[0];if(!f)return;m.className='fb';
+  try{const d=JSON.parse(await f.text());if(d.format!=='blutescape'||!Array.isArray(d.done))throw 0;
+   const now=Date.now();S={team:String(d.team||'Team').slice(0,30),t0:now-Math.max(0,+d.elapsed||0),tEnd:d.finished?now:0,done:{},hints:{},wrong:+d.wrong||0,shown:{}};
+   d.done.filter(k=>R[k]).forEach(k=>S.done[k]=now);Object.entries(d.hints||{}).forEach(([k,v])=>{if(R[k])S.hints[k]=Math.min(+v||0,R[k].hints.length)});
+   R[5].ord=Array.isArray(d.ord)&&d.ord.length===7&&[...d.ord].sort().join()==='0,1,2,3,4,5,6'?d.ord.map(Number):null;
+   save();S.tEnd?win():hub();const m2=$('#svM');if(m2){m2.className='fb ok';m2.textContent='Speicherstand geladen: '+S.team+' · '+nDone()+' von 9 Rätseln gelöst.'}}
+  catch(err){m.className='fb bad';m.textContent='Diese Datei ist kein Speicherstand dieses Escape Games.'}
+  e.target.value=''}}
+function start(){S.t0||(S.t0=0);const a=$('#app');
+ if(!S.t0){a.innerHTML=`<p class="eyebrow">Escape Game · Station 1 bis 3</p><h2>Notfall im BlutLabor</h2>
+ <div class="story"><p style="margin-top:0"><b>Freitag, 17:42 Uhr.</b> In der Notaufnahme liegt Leon, sieben Jahre alt. Ein kleiner Schnitt am Finger hört nicht auf zu bluten. Das Medikament, das er braucht, liegt im Notfallschrank des BlutLabors – aber der Laborleiter ist schon weg, und der Schrank ist mit einem <b>Code-Wort</b> gesichert.</p>
+ <p style="margin-bottom:0">In neun Rätseln sind neun Buchstaben versteckt. Ordnet sie am Ende zu dem, was eine Wunde verschließt. Ihr habt <b>45 Minuten</b>. Jeder Tipp kostet eine Strafminute.</p></div>
+ <div class="row"><input type="text" id="team" placeholder="Teamname" maxlength="30" style="width:260px"><button class="btn" id="go">Los geht's</button></div>
+ <p class="small" style="margin-top:14px">Ihr könnt die Rätsel in beliebiger Reihenfolge lösen und die Arbeit im Team aufteilen. Nutzt eure Aufzeichnungen aus dem BlutLabor.</p>`+saveBox(true);wireSave();
+ $('#go').onclick=()=>{const t=$('#team').value.trim();if(!t){$('#team').focus();return}S.team=t;S.t0=Date.now();save();hub()};return}
+ hub()}
+function hub(){hud();const a=$('#app');const pen=hintCount();
+ a.innerHTML=`<p class="eyebrow">${esc(S.team)}</p><h2>Das Labor</h2><p class="lead">Wählt ein Rätsel. Gelöste Rätsel geben einen Buchstaben frei.</p>
+ <div class="grid">${Object.entries(R).map(([k,r])=>`<button class="room ${S.done[k]?'done':''}" data-r="${k}"><div class="n">${S.done[k]?'✓':k}</div><h3 style="margin:4px 0 0">${r.t}</h3><p>${r.d.split('. ')[0].replace(/\.$/,'')}.</p><span class="st">${S.done[k]?'Gelöst · Buchstabe '+LET[k]:r.s}</span></button>`).join('')}</div>
+ <div class="card"><h3>Fundstücke</h3><div>${ORDER_SHOW.map(k=>`<span class="letter ${S.done[k]?'':'empty'}">${S.done[k]?LET[k]:'?'}</span>`).join('')}</div>
+ <div class="row"><button class="btn" id="fin" ${nDone()<9?'disabled':''}>Zum Notfallschrank</button>${nDone()<9?`<span class="small">noch ${9-nDone()} Rätsel</span>`:''}</div></div>`+saveBox(false);wireSave();
+ a.querySelectorAll('.room').forEach(b=>b.onclick=()=>room(+b.dataset.r));$('#fin').onclick=final;window.scrollTo(0,0)}
+function room(k){const r=R[k],a=$('#app');
+ a.innerHTML=`<button class="btn ghost back" id="bk">← Zurück zum Labor</button><p class="eyebrow">Rätsel ${k} · ${r.s}</p><h2>${r.t}</h2><p class="lead">${r.d}</p><div id="pz"></div>
+ <div class="row" id="ctl"></div><div class="fb" id="fb"></div><div id="hn"></div><div id="res"></div>`;
+ $('#bk').onclick=hub;r.render($('#pz'));
+ const showH=()=>{$('#hn').innerHTML=r.hints.slice(0,S.hints[k]||0).map((h,i)=>`<div class="hint"><b>Tipp ${i+1}:</b> ${h}</div>`).join('')};showH();
+ if(S.done[k]){$('#res').innerHTML=foundHTML(k);return}
+ $('#ctl').innerHTML=`<button class="btn" id="ck">Prüfen</button><button class="btn sec" id="th">Tipp (+1 min)</button>`;
+ const upd=()=>{$('#th').disabled=(S.hints[k]||0)>=r.hints.length};upd();
+ $('#th').onclick=()=>{S.hints[k]=(S.hints[k]||0)+1;save();showH();upd();hud()};
+ $('#ck').onclick=()=>{if(r.check($('#pz'))){S.done[k]=Date.now();if(nDone()===6){}save();$('#fb').className='fb ok';$('#fb').textContent='Richtig!';$('#ctl').innerHTML='';$('#res').innerHTML=foundHTML(k);hud()}
+  else{S.wrong++;save();$('#fb').className='fb bad';$('#fb').textContent='Noch nicht richtig. Überprüft eure Antworten.'}}}
+const foundHTML=k=>`<div class="found"><span class="letter">${LET[k]}</span><div><b>Ihr habt einen Buchstaben gefunden.</b><br><span class="small">Er ist jetzt bei den Fundstücken.</span><div class="row"><button class="btn" onclick="hub()">Zurück zum Labor</button></div></div></div>`;
+function final(){const a=$('#app');
+ a.innerHTML=`<button class="btn ghost back" onclick="hub()">← Zurück zum Labor</button><p class="eyebrow">Letztes Schloss</p><h2>Der Notfallschrank</h2>
+ <p class="lead">Ordnet die neun Buchstaben zu dem, was eine Wunde verschließt: ein Pfropf aus Fibrin-Netz, Thrombozyten und Blutzellen.</p>
+ <div>${ORDER_SHOW.map(k=>`<span class="letter">${LET[k]}</span>`).join('')}</div>
+ <div class="row"><input type="text" id="cw" placeholder="Code-Wort" maxlength="12" style="width:220px;text-transform:uppercase;letter-spacing:.15em;font-weight:700"><button class="btn" id="op">Öffnen</button></div><div class="fb" id="fb"></div>`;
+ $('#op').onclick=()=>{if(['GERINNSEL','BLUTGERINNSEL'].includes($('#cw').value.trim().toUpperCase())){S.tEnd=S.tEnd||Date.now();save();win()}else{S.wrong++;save();$('#fb').className='fb bad';$('#fb').textContent='Der Schrank bleibt zu.'}}}
+function win(){hud();const raw=S.tEnd-S.t0,pen=hintCount()*60000,tot=raw+pen;const a=$('#app');
+ a.innerHTML=`<p class="eyebrow">Geschafft</p><h2>Der Schrank ist offen</h2>
+ <p class="lead">Darin liegt der Gerinnungsfaktor VIII. Leon bekommt ihn in die Vene gespritzt – seine Gerinnungskette funktioniert wieder, aus Fibrinogen entsteht Fibrin, und ein Gerinnsel verschließt die Wunde. Die Blutung stoppt.</p>
+ <div class="cert"><p class="eyebrow">${esc(S.team)}</p><div class="big">GERINNSEL</div>
+ <div class="stats"><div><b>${fmt(raw)}</b>Spielzeit</div><div><b>${hintCount()}</b>Tipps (+${hintCount()} min)</div><div><b>${fmt(tot)}</b>Gesamtzeit</div><div><b>${S.wrong}</b>Fehlversuche</div></div>
+ <p style="margin:0">${tot<=45*60000?'Rechtzeitig geschafft – innerhalb von 45 Minuten.':'Geschafft – allerdings nach Ablauf der 45 Minuten.'}</p></div>
+ <div class="row" style="justify-content:center"><button class="btn sec" id="cp">Ergebnis kopieren</button><button class="btn ghost" id="rs">Neues Spiel</button></div><p class="small" style="text-align:center">Zeigt dieses Ergebnis eurer Lehrkraft.</p>`+saveBox(false);wireSave();
+ $('#cp').onclick=()=>{const t=`Escape BlutLabor · Team ${S.team} · Spielzeit ${fmt(raw)} · Tipps ${hintCount()} · Gesamtzeit ${fmt(tot)} · Fehlversuche ${S.wrong}`;navigator.clipboard?.writeText(t).then(()=>$('#cp').textContent='Kopiert ✓',()=>{})};
+ $('#rs').onclick=()=>{if(confirmReset()){}}}
+function confirmReset(){const b=$('#rs');if(b.dataset.c){S={team:'',t0:0,tEnd:0,done:{},hints:{},wrong:0,shown:{}};R[5].ord=null;save();start();return true}b.dataset.c=1;b.textContent='Wirklich neu starten?';return false}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+if(S.tEnd)win();else start();
+</script></body></html>
